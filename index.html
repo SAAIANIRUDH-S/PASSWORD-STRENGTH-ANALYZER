@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 450px;
+      background: #161b22;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 8px;
+      font-size: 16px;
+    }
+    .strength {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    .weak { background: #8b0000; }
+    .medium { background: #b8860b; }
+    .strong { background: #006400; }
+    .suggestions {
+      margin-top: 20px;
+      background: #21262d;
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .title { font-size: 24px; font-weight: bold; margin-bottom: 20px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Password Strength Analyzer</div>
+
+    <label>Enter Password:</label>
+    <input type="password" id="password" placeholder="Type your password..." oninput="analyze()" />
+
+    <div id="strengthBox" class="strength"></div>
+    <div id="suggestions" class="suggestions"></div>
+  </div>
+
+  <script>
+    function analyze() {
+      const pwd = document.getElementById("password").value;
+      const strengthBox = document.getElementById("strengthBox");
+      const suggestionsBox = document.getElementById("suggestions");
+
+      let score = 0;
+      let suggestions = [];
+
+      if (pwd.length >= 12) score++;
+      else suggestions.push("Use at least 12 characters.");
+
+      if (/[A-Z]/.test(pwd)) score++; else suggestions.push("Add uppercase letters.");
+      if (/[a-z]/.test(pwd)) score++; else suggestions.push("Add lowercase letters.");
+      if (/[0-9]/.test(pwd)) score++; else suggestions.push("Include digits.");
+      if (/[^A-Za-z0-9]/.test(pwd)) score++; else suggestions.push("Insert special characters.");
+
+      let reusedPasswords = ["password123", "qwerty", "abc123", "admin", "letmein"]; // mock DB
+      if (reusedPasswords.includes(pwd.toLowerCase())) {
+        suggestions.push("This password is commonly used. Avoid reuse.");
+        score = 0;
+      }
+
+      if (!pwd) {
+        strengthBox.textContent = "";
+        strengthBox.className = "strength";
+        suggestionsBox.textContent = "";
+        return;
+      }
+
+      if (score <= 2) {
+        strengthBox.textContent = "Weak Password";
+        strengthBox.className = "strength weak";
+      } else if (score === 3 || score === 4) {
+        strengthBox.textContent = "Medium Strength Password";
+        strengthBox.className = "strength medium";
+      } else {
+        strengthBox.textContent = "Strong Password";
+        strengthBox.className = "strength strong";
+      }
+
+      let alt = generateAlternative(pwd);
+
+      suggestionsBox.innerHTML = "<strong>Suggestions:</strong><br>" +
+        suggestions.map(s => "- " + s).join("<br>") +
+        "<br><br><strong>Example Stronger Password:</strong><br>" + alt;
+    }
+
+    function generateAlternative(pwd) {
+      return pwd
+        .replace(/a/gi, "@")
+        .replace(/s/gi, "$")
+        .replace(/o/gi, "0")
+        .replace(/i/gi, "1")
+        .replace(/e/gi, "3") + "#X9";
+    }
+  </script>
+</body>
+</html>
